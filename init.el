@@ -1083,6 +1083,11 @@ It displays every DONE item closed from the chosen day upto today."
   (setq denote-templates
         '((paper . "* Summary\n\n* Introduction\n\n* Methods\n\n* Relevance to my work\n\n* Open questions\n")))
 
+  ;; Allow comma and colon separators when prompted for tags
+  (define-advice denote-keywords-prompt (:around (&rest args) pani/denote-prompt-separator)
+    (let ((crm-separator (propertize "[ \t]*[,:][ \t]*" 'separator "[,:]" 'description "list separated by [:,]")))
+      (apply args)))
+
   ;; Automatically rename Denote buffers when opening them so that
   ;; instead of their long file name they have, for example, a literal
   ;; "[D]" followed by the file's title.  Read the doc string of
