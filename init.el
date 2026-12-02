@@ -1523,6 +1523,19 @@ that and instead tries to complete against dictionary entries."
 
   (advice-add #'message-tab :override #'pani/notmuch-message-tab)
 
+  ;; Address to never offer as completion candidates
+  (defvar pani/notmuch-address-ignore-regexps
+    '("-confirm\\+[0-9a-f]+@")
+    "Regexps matching address to drop from notmuch address completion.")
+
+  (define-advice notmuch-address-options
+      (:filter-return (candidates) pani/drop-ignored-addresses)
+    "Remove candidates matching `pani/notmuch-address-ignore-regexps'."
+    (seq-remove (lambda (address)
+                  (seq-some (lambda (re) (string-match-p re address))
+                              pani/notmuch-address-ignore-regexps))
+                  candidates))
+
   ;; Decryption settings
   (setq notmuch-crypto-process-mime t)
   (setq notmuch-crypto-get-keys-asynchronously t)
