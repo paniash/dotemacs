@@ -2157,19 +2157,21 @@ buffer. Works for both local and TRAMP-remote buffers."
 	 ("C-c C-l" . pani/elfeed-open-link))
   :config
   (defun pani/elfeed-fix-width-after-render (&rest _)
-    "Re-flow arXiv abstracts to `fill-column' after Elfeed renders them.
+    "Unfill arXiv abstracts and soft-wrap them with `visual-line-mode'.
 Only arXiv entries need this: their abstracts arrive as plain text with
-hard mid-sentence newlines.  Other feeds deliver real HTML that shr
-already lays out correctly, so re-filling them destroys lists and other
-block structure."
+hard mid-sentence newlines.  Joining each paragraph into one line lets
+the display engine wrap it, which accounts for the width of LaTeX
+preview images.  Other feeds deliver real HTML that shr already lays
+out correctly."
     (when (and (eq major-mode 'elfeed-show-mode)
-	       (elfeed-tagged-p 'arxiv elfeed-show-entry))
+               (elfeed-tagged-p 'arxiv elfeed-show-entry))
       (let ((inhibit-read-only t)
-	    (fill-column 90))
-	(save-excursion
-	  (goto-char (point-min))
-	  (when (search-forward "\n\n" nil t)
-	    (fill-region (point) (point-max)))))))
+            (fill-column most-positive-fixnum))
+        (save-excursion
+          (goto-char (point-min))
+          (when (search-forward "\n\n" nil t)
+            (fill-region (point) (point-max)))))
+      (visual-line-mode 1)))
 
   (advice-add 'elfeed-show-refresh :after #'pani/elfeed-fix-width-after-render)
 
@@ -2202,11 +2204,12 @@ All other entries show: title | feed name (no score)."
 				     0)))
 		 (score-width   4) ; fixed slot; covers scores up to 9999
 		 (authors-width (elfeed-clamp 10 (/ win-width 2) 25))
-		 (title-width   (max 10 (- win-width authors-width 1
-					   score-width 1))))
-	    (insert (propertize (elfeed-format-column title title-width :left)
-				'face faces 'kbd-help title)
-		    " ")
+                 (title-width   (max 10 (- win-width authors-width 1
+                                           score-width 1))))
+            (insert (propertize (truncate-string-to-width title title-width)
+                                'face faces 'kbd-help title)
+                    (propertize " " 'display
+                                `(space :align-to (- right ,(+ authors-width score-width 1)))))
 	    (insert (propertize (elfeed-format-column authors authors-width :left)
 				'face 'elfeed-search-author-face 'kbd-help authors))
 	    (insert (propertize " " 'display
@@ -2235,8 +2238,8 @@ All other entries show: title | feed name (no score)."
     ;;    modeline (which uses the unscaled global faces) alone.
     (face-remap-add-relative 'default :height 1.15)
     ;; 3. Fix olivetti layout for this bigger font.
-    (setq-local olivetti-body-width 0.9)
-    (setq-local olivetti-minimum-body-width 130)
+    (setq-local olivetti-body-width 92)
+    (setq-local olivetti-minimum-body-width 80)
     (olivetti-mode 1))
   (add-hook 'elfeed-show-mode-hook #'pani/elfeed-unify-fonts)
 
@@ -2380,8 +2383,8 @@ Works in both `elfeed-search-mode' and `elfeed-show-mode'."
   ;; See here for more details: https://tony-zorman.com/posts/elfeed-latex.html
   (defun pani/elfeed-latex-preview ()
     "LaTeX preview the current elfeed buffer."
-    (require 'org-latex-preview)
     (interactive)
+    (require 'org-latex-preview)
     (save-excursion
       (with-syntax-table (copy-syntax-table)
         (modify-syntax-entry ?- ".") ; $x$-y is valid
