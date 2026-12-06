@@ -2889,6 +2889,7 @@ first."
 ;;; Editor integration for common lisp
 (use-package slime
   :ensure t
+  :defer t
   :hook (lisp-mode . prettify-symbols-mode)
   :bind (:map slime-mode-indirect-map
               ("C-c C-q" . slime-close-all-parens-in-sexp))
@@ -2904,6 +2905,7 @@ first."
 
 (use-package slime-repl
   :ensure nil
+  :defer t
   :after slime
   :bind (:map slime-repl-mode-map
               ("C-l" . slime-repl-clear-buffer)))
@@ -2934,6 +2936,7 @@ first."
 ;;; Editable grep-mode buffers
 (use-package wgrep
   :ensure t
+  :defer t
   :bind (:map global-map
               ("C-S-g" . grep)
               ("C-S-l" . lgrep))
