@@ -1,5 +1,4 @@
-;;; init.el --- My personal config for emacs
-;;; -*- lexical-binding: t; -*-
+;;; init.el --- My personal config for emacs -*- lexical-binding: t; -*-
 ;;; Code:
 
 ;;; Initialize package sources
