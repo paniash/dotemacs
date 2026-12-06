@@ -497,6 +497,76 @@ Clicking +N pops up the same minor-mode menu as the stock collapsed `…'."
   ;; Disable html font size overriding default fonts
   (setq shr-use-fonts nil))
 
+;;; Webjump config
+(use-package webjump
+  :ensure nil
+  :bind ("C-c s" . pani/webjump)
+  :init
+  (defvar pani/webjump-groups
+    '(("Search"
+       ("g" "Google" [simple-query "https://www.google.com" "https://www.google.com/search?q=" ""])
+       ("d" "DuckDuckGo" [simple-query "https://duckduckgo.com" "https://noai.duckduckgo.com/?q=" ""])
+       ("aw" "Arch Wiki"  [simple-query "https://wiki.archlinux.org" "https://wiki.archlinux.org/index.php?search=" ""])
+       ("w" "Wikipedia"  [simple-query "https://en.wikipedia.org" "https://en.wikipedia.org/w/index.php?search=" ""]))
+      ("Research"
+       ("ar" "arXiv"            [simple-query "https://arxiv.org" "https://arxiv.org/search/?query=" "&searchtype=all"])
+       ("s" "Google Scholar"   [simple-query "https://scholar.google.com" "https://scholar.google.com/scholar?q=" ""])))
+    "Webjump sites grouped for `pani/webjump'.")
+
+  :config
+  (require 'transient)
+
+  (defun pani/webjump--expr (name)
+    "Return the webjump EXPR for site NAME in `pani/webjump-groups'."
+    (seq-some (lambda (group)
+                (when-let* ((site (seq-find (lambda (site) (equal (nth 1 site) name))
+                                            (cdr group))))
+                  (nth 2 site)))
+              pani/webjump-groups))
+
+  (defun pani/webjump-to (name)
+    "Visit the site called NAME in `pani/webjump-groups'."
+    (let* ((expr (pani/webjump--expr name))
+           (url (webjump-url-fix
+                 (cond ((not expr) (user-error "No webjump site named %s" name))
+                       ((stringp expr) expr)
+                       ((vectorp expr) (webjump-builtin expr name))
+                       ((functionp expr) (funcall expr name))
+                       ((listp expr) (eval expr t))
+                       (t (error "Invalid webjump entry for %s" name))))))
+      (if (bound-and-true-p webjump-use-internal-browser)
+          (eww url)
+        (browse-url url))))
+
+  (defun pani/webjump--command (name)
+    "Return a named command that jumps to NAME, defining it if needed."
+    (let ((sym (intern (format "pani/webjump-%s"
+                               (replace-regexp-in-string
+                                "[^[:alnum:]]+" "-" (downcase name))))))
+      (unless (fboundp sym)
+        (defalias sym `(lambda () (interactive) (pani/webjump-to ,name))
+          (format "Jump to %s with webjump." name)))
+      sym))
+
+  (defun pani/webjump--setup-children (_children)
+    "Build one transient column per group in `pani/webjump-groups'."
+    (transient-parse-suffixes
+     'pani/webjump
+     (mapcar (pcase-lambda (`(,title . ,sites))
+               (apply #'vector title
+                      (mapcar (pcase-lambda (`(,key ,name ,_expr))
+                                (list key name (pani/webjump--command name)))
+                              sites)))
+             pani/webjump-groups)))
+
+  (transient-define-prefix pani/webjump ()
+    "Jump to a website or search engine via `webjump'."
+    [:class transient-columns
+            :setup-children pani/webjump--setup-children])
+
+  ;; `M-x webjump' opens the transient instead of the old prompt.
+  (advice-add 'webjump :override #'pani/webjump))
+
 ;;; Vim Bindings
 (use-package evil
   :pin melpa
