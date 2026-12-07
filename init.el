@@ -850,6 +850,8 @@ lingers as the selection owner."
   ;; Unhides leading stars (default behaviour)
   (setq org-hide-leading-stars nil)
 
+  (setq org-display-remote-inline-images 'download)
+
   ;; Turn on cdlatex minor mode in all org buffers
   ;; See https://orgmode.org/manual/CDLaTeX-mode.html for details
   (add-hook 'org-mode-hook #'turn-on-org-cdlatex)
