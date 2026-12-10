@@ -1096,6 +1096,14 @@ It displays every DONE item closed from the chosen day upto today."
 (use-package org-capture
   :ensure nil
   :config
+  ;; Kill *Calendar* buffer after an org-capture action is done
+  (define-advice org-read-date
+      (:around (orig &rest args) pani/kill-calendar-buffer)
+    (unwind-protect
+        (apply orig args)
+      (when-let* ((buf (get-buffer "*Calendar*")))
+        (kill-buffer buf))))
+
   (setq org-capture-templates
 	'(("t" "Tasks")
 	  ("ts" "Scheduled tasks" entry
