@@ -265,6 +265,10 @@ The DWIM behaviour of this command is as follows:
   (dolist (hook '(org-mode-hook text-mode-hook markdown-mode-hook markdown-ts-mode-hook LaTeX-mode-hook))
     (add-hook hook #'auto-fill-mode))
 
+  ;; YAML derives from text-mode but hard-wrapping breaks it
+  (dolist (hook '(yaml-mode-hook yaml-ts-mode-hook))
+    (add-hook hook (lambda () (setq-local comment-auto-fill-only-comments t))))
+
   ;; Deletes trailing whitespace upon saving a file
   (add-hook 'before-save-hook 'delete-trailing-whitespace)
 
