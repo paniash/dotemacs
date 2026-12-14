@@ -262,7 +262,7 @@ The DWIM behaviour of this command is as follows:
   (keymap-global-unset "<drag-mouse-1>")
 
   ;; Have prose modes auto wrap long lines
-  (dolist (hook '(org-mode-hook text-mode-hook markdown-mode-hook markdown-ts-mode-hook LaTeX-mode-hook))
+  (dolist (hook '(org-mode-hook text-mode-hook markdown-mode-hook markdown-ts-mode-hook LaTeX-mode-hook typst-ts-mode-hook))
     (add-hook hook #'auto-fill-mode))
 
   ;; YAML derives from text-mode but hard-wrapping breaks it
