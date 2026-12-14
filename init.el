@@ -862,8 +862,8 @@ lingers as the selection owner."
   ;; Set renderer for LaTeX preview in orgmode
   (setq org-preview-latex-default-process 'dvisvgm)
 
-  ;; Make latex previews slightly smaller
-  (plist-put org-format-latex-options :scale 1.0)
+  ;; Make latex previews slightly bigger
+  (plist-put org-format-latex-options :zoom 1.2)
 
   ;; Enable latex previews by default
   (setq org-startup-with-latex-preview t)
