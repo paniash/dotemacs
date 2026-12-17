@@ -1121,7 +1121,7 @@ It displays every DONE item closed from the chosen day upto today."
 	  ("m" "Meetings")
 	  ("mi" "One-to-one" entry
 	   (file+headline "meetings.org" "One-to-one meetings")
-	   "* MEETING with %^{With whom} at %^{Place} :discussion:\n %^T" :empty-lines-after 1)
+	   "* MEETING with %^{With whom} at %^{Place} :meeting:\n %^T" :empty-lines-after 1)
 	  ("mg" "Group" entry
 	   (file+headline "meetings.org" "Group meetings")
 	   "* %^{Event} MEETING%? :meeting:\n %^T" :empty-lines-after 1)
