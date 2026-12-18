@@ -1639,6 +1639,11 @@ that and instead tries to complete against dictionary entries."
     (interactive)
     (notmuch-search "date:today and tag:inbox and not tag:sent"))
 
+  (defun pani/notmuch-jump-todo ()
+    "Jump straight to notmuch todo tags."
+    (interactive)
+    (notmuch-search "tag:todo and tag:inbox and not tag:sent"))
+
   (defun pani/notmuch-jump-migadu ()
     "Jump straight to personal (migadu) inbox."
     (interactive)
@@ -1755,6 +1760,7 @@ the current line; else toggle the message."
     ("C-c m i" . pani/notmuch-jump-inbox)
     ("C-c m u" . pani/notmuch-jump-unread)
     ("C-c m t" . pani/notmuch-jump-today)
+    ("C-c m T" . pani/notmuch-jump-todo)
     ("C-c m p" . pani/notmuch-jump-migadu)
     ("C-c m s" . pani/notmuch-jump-sent)
     ("C-c m l" . pani/notmuch-jump-mailing-list)
