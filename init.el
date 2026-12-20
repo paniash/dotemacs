@@ -1,35 +1,38 @@
 ;;; init.el --- My personal config for emacs -*- lexical-binding: t; -*-
 ;;; Code:
 
-;;; Initialize package sources
-(use-package package
+;;; Straight.el bootstrap and setup
+(use-package straight
   :ensure nil
-  :demand t
-  :hook (package-menu-mode . hl-line-mode)
+  :no-require t
+  :init
+  ;; Must be set before the bootstrap file is loaded
+  (setq straight-repository-branch "develop")
+  ;; Check for changes on save in Emacs instead of scanning every repo at startup
+  (setq straight-check-for-modifications '(check-on-save find-when-checking))
+
+  (defvar bootstrap-version)
+  (let ((bootstrap-file
+         (expand-file-name "straight/repos/straight.el/bootstrap.el"
+                           (or (bound-and-true-p straight-base-dir)
+                               user-emacs-directory)))
+        (bootstrap-version 7))
+    (unless (file-exists-p bootstrap-file)
+      (with-current-buffer
+          (url-retrieve-synchronously
+           "https://raw.githubusercontent.com/radian-software/straight.el/develop/install.el"
+           'silent 'inhibit-cookies)
+        (goto-char (point-max))
+        (eval-print-last-sexp)))
+    (load bootstrap-file nil 'nomessage))
+
   :config
-  (setq use-package-always-ensure nil)
-  (setq package-install-upgrade-built-in nil)
-  (setq package-archives '(("melpa" . "https://snapshots.melpa.org/packages/")
-			   ("nongnu" . "https://elpa.nongnu.org/nongnu/")
-			   ("elpa" . "https://elpa.gnu.org/packages/")))
-  (setq package-archive-priorities
-	'(("elpa" . 3)
-	  ("nongnu" . 2)
-	  ("melpa" . 1)))
-  ;; check package-review-policy only if this variable exists (available only after emacs 31)
-  (when (boundp 'package-review-policy)
-    (setq package-review-policy nil  ; very manual at this point (needs automation)
-	  package-review-diff-command '("git" "diff" "--no-index"
-					"--color=never"
-					"--diff-filter=d")))
+  (straight-use-package 'use-package)
 
-  ;; Popup the vc-compilation buffer if vc-upgrade fails
-  (setq vc-display-failed-async-commands t)
-
-  ;; Initialize all packages after package.el is loaded
-  (package-initialize)
-  (unless package-archive-contents
-    (package-refresh-contents)))
+  ;; Mark built-in/system copies so straight doesn't clone ELPA versions when
+  ;; another package lists them as a dependency (notmuch comes from your distro)
+  (dolist (pkg '(project xref eldoc flymake jsonrpc eglot seq notmuch))
+    (straight-use-package `(,pkg :type built-in))))
 
 ;;; Some standard emacs config
 (use-package emacs
@@ -573,8 +576,7 @@ Clicking +N pops up the same minor-mode menu as the stock collapsed `…'."
 
 ;;; Vim Bindings
 (use-package evil
-  :pin melpa
-  :ensure t
+  :straight t
   :demand t
   :bind (:map global-map
               ("<escape>" . keyboard-escape-quit))
@@ -654,7 +656,7 @@ Clicking +N pops up the same minor-mode menu as the stock collapsed `…'."
 
 ;;; Vim Bindings Everywhere else
 (use-package evil-collection
-  :ensure t
+  :straight t
   :after evil
   :init
   ;; unbind SPC in evil-collection since I use it as a leader key
@@ -670,7 +672,7 @@ Clicking +N pops up the same minor-mode menu as the stock collapsed `…'."
 	      ("C-c C-b" . eval-buffer)))
 
 (use-package undo-fu
-  :ensure t
+  :straight t
   :demand t
   :commands (undo-fu-only-undo
 	     undo-fu-only-redo
@@ -682,9 +684,7 @@ Clicking +N pops up the same minor-mode menu as the stock collapsed `…'."
   (setq undo-strong-limit (* 3 240000)))
 
 (use-package modus-themes
-  :vc (:url "https://github.com/protesilaos/modus-themes"
-            :rev :newest
-            :branch "main"))
+  :straight t)
 
 (use-package modus-vague
   :init
@@ -721,7 +721,7 @@ Clicking +N pops up the same minor-mode menu as the stock collapsed `…'."
 
 ;;; Vertico
 (use-package vertico
-  :ensure t
+  :straight t
   :init
   (vertico-mode)
   :bind (:map minibuffer-local-map
@@ -821,8 +821,8 @@ lingers as the selection owner."
 
 ;;; Orgmode specific settings
 (use-package org
-  :load-path "~/git/orgmode-git/lisp/"
-  :defer t
+  :straight t
+  :demand t
   :init
   (setq org-directory (expand-file-name "~/org/"))
   (setq org-imenu-depth 7)
@@ -1139,7 +1139,7 @@ It displays every DONE item closed from the chosen day upto today."
 
 ;;; Denote package by Protesilaos
 (use-package denote
-  :ensure t
+  :straight t
   :hook (dired-mode . denote-dired-mode)
   :bind
   (("C-c n n" . denote)
@@ -1179,7 +1179,7 @@ It displays every DONE item closed from the chosen day upto today."
 
 ;;; Citar for bibliography and note-taking
 (use-package citar
-  :ensure t
+  :straight t
   :hook ((org-mode . citar-capf-setup)
          (LaTeX-mode . citar-capf-setup))
   :config
@@ -1216,7 +1216,7 @@ It displays every DONE item closed from the chosen day upto today."
 
 ;;; Citar integration with denote
 (use-package citar-denote
-  :ensure t
+  :straight t
   :after (citar denote)
   :config
   (setq citar-denote-file-type 'org)
@@ -1242,7 +1242,7 @@ It displays every DONE item closed from the chosen day upto today."
 
 ;;; Magit
 (use-package magit
-  :ensure t
+  :straight t
   :bind
   ( :map global-map
     ("C-x g" . magit-status)
@@ -1267,7 +1267,7 @@ It displays every DONE item closed from the chosen day upto today."
     (list t)))
 
 (use-package markdown-mode
-  :ensure t
+  :straight t
   :mode ("*.md" . gfm-mode)
   :hook (markdown-mode . visual-line-mode)
   :init (setq markdown-command "multimarkdown")
@@ -1276,13 +1276,13 @@ It displays every DONE item closed from the chosen day upto today."
 
 ;;; Marginalia package
 (use-package marginalia
-  :ensure t
+  :straight t
   :init
   (marginalia-mode))
 
 ;;; TeX config
 (use-package tex-site
-  :ensure auctex
+  :straight auctex
   :hook ((LaTeX-mode . electric-pair-local-mode)
 	 (LaTeX-mode . cdlatex-mode)
 	 (LaTeX-mode . reftex-mode))  ;; Turn on reftex by default in .tex files
@@ -1298,10 +1298,10 @@ It displays every DONE item closed from the chosen day upto today."
   (setq font-latex-fontify-script nil))    ;; disables fontification of formatted text
 
 (use-package tex-site
-  :ensure cdlatex)
+  :straight cdlatex)
 
 (use-package orderless
-  :ensure t
+  :straight t
   :config
   (setq completion-styles '(orderless basic))
   (setq completion-category-overrides '((file (styles basic
@@ -1333,7 +1333,7 @@ It displays every DONE item closed from the chosen day upto today."
 
 ;;; Consult package for searching
 (use-package consult
-  :ensure t
+  :straight t
   :bind (:map global-map
 	      ("C-c l f" . consult-focus-lines)
 	      ("C-c l g" . consult-grep)
@@ -1416,7 +1416,7 @@ the current buffer's `default-directory'."
   (setq dired-dwim-target t))
 
 (use-package dired-subtree
-  :ensure t
+  :straight t
   :after dired
   :bind
   ( :map dired-mode-map
@@ -1793,7 +1793,7 @@ the current line; else toggle the message."
 
 ;;; Orgmode integration for notmuch
 (use-package ol-notmuch
-  :ensure t
+  :straight t
   :after notmuch)
 
 ;;; Calendar invitations via notmuch and integration with org-agenda
@@ -1923,7 +1923,7 @@ Don't do this for work email and calendar replies."
 
 ;;; Add direnv integration in emacs
 (use-package envrc
-  :ensure t
+  :straight t
   :hook (after-init . envrc-global-mode)
   :config
 
@@ -1932,7 +1932,7 @@ Don't do this for work email and calendar replies."
 
 ;;; Autocompletion via corfu
 (use-package corfu
-  :ensure t
+  :straight t
   :config
   (setq corfu-cycle t) ; enable cycling for `corfu-next/previous'
 
@@ -1952,7 +1952,7 @@ Don't do this for work email and calendar replies."
 
 ;;; Completion extensions
 (use-package cape
-  :ensure t
+  :straight t
   :hook ((python-mode . pani/python-setup-string-file-capf)
          (python-ts-mode . pani/python-setup-string-file-capf))
   :init
@@ -2217,7 +2217,7 @@ buffer. Works for both local and TRAMP-remote buffers."
 
 ;;; code-cells for ipython like behaviour
 (use-package code-cells
-  :ensure t
+  :straight t
   :init
   (add-hook 'python-ts-mode-hook 'code-cells-mode-maybe)
   (add-hook 'python-mode-hook 'code-cells-mode-maybe)
@@ -2229,7 +2229,7 @@ buffer. Works for both local and TRAMP-remote buffers."
 
 ;;; Elfeed for RSS
 (use-package elfeed
-  :ensure t
+  :straight t
   :defer t
   :hook ((elfeed-search-mode . variable-pitch-mode)
 	 (elfeed-show-mode . variable-pitch-mode))
@@ -2572,7 +2572,7 @@ Works in both `elfeed-search-mode' and `elfeed-show-mode'."
 	  ("http://www.commitstrip.com/en/feed/" comics))))
 
 (use-package elfeed-score
-  :ensure t
+  :straight t
   :after elfeed
   :config
   (setq elfeed-score-rule-stats-file "~/.emacs.d/elfeed.stats")
@@ -2581,7 +2581,7 @@ Works in both `elfeed-search-mode' and `elfeed-show-mode'."
 
 ;;; Olivetti for reducing eye strain
 (use-package olivetti
-  :ensure t
+  :straight t
   :hook
   ((elfeed-search-mode . olivetti-mode)
    (elfeed-show-mode . olivetti-mode))
@@ -2678,7 +2678,7 @@ Info manuals."
 
 ;;; Typst support
 (use-package typst-ts-mode
-  :ensure t
+  :straight t
   :defer t
   :config
   (setq typst-ts-indent-offset 2)
@@ -2717,7 +2717,7 @@ Info manuals."
 ;;   (pixel-scroll-precision-mode 1))
 
 (use-package ultra-scroll
-  :ensure t
+  :straight t
   :init
   (setq scroll-margin 0)
   (setq pixel-scroll-precision-interpolate-page t)
@@ -2828,7 +2828,7 @@ same matches."
 
 ;; Highlight TODO keywords in code
 (use-package hl-todo
-  :ensure t
+  :straight t
   :hook ((python-mode . hl-todo-mode)
 	 (python-ts-mode . hl-todo-mode)
          (emacs-lisp-mode . hl-todo-mode)
@@ -2838,14 +2838,14 @@ same matches."
 	'(("TODO" . "#F59082"))))
 
 (use-package breadcrumb
-  :ensure t
+  :straight t
   :defer 5
   :hook ((python-mode . breadcrumb-local-mode)
 	 (python-ts-mode . breadcrumb-local-mode)))
 
 ;;; Highlight parentheses
 (use-package rainbow-delimiters
-  :ensure t
+  :straight t
   :hook ((emacs-lisp-mode . rainbow-delimiters-mode)
          (python-base-mode . rainbow-delimiters-mode)))
 
@@ -2853,14 +2853,14 @@ same matches."
 ;;; Needs libenchant, pkgconf and dictionaries (aspell and aspell-en)
 ;;; installed on system
 (use-package jinx
-  :ensure t
+  :straight t
   :defer t
   :config
   (setq jinx-languages "en"))
 
 ;;; Templates for faster text
 (use-package tempel
-  :ensure t
+  :straight t
   :bind (("M-+" . tempel-complete) ;; Alternative tempel-expand
 	 ("M-*" . tempel-insert)
 	 :map tempel-map
@@ -2908,7 +2908,7 @@ first."
 
 ;;; Editor integration for common lisp
 (use-package slime
-  :ensure t
+  :straight t
   :defer t
   :hook (lisp-mode . prettify-symbols-mode)
   :bind (:map slime-mode-indirect-map
@@ -2955,7 +2955,7 @@ first."
 
 ;;; Editable grep-mode buffers
 (use-package wgrep
-  :ensure t
+  :straight t
   :defer t
   :bind (:map global-map
               ("C-S-g" . grep)
