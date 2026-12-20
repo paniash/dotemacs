@@ -1,3 +1,5 @@
+;;; early-init.el --- -*- lexical-binding: t; -*-
+
 ;; Global GC bump for startup
 (setq gc-cons-threshold 100000000)
 
